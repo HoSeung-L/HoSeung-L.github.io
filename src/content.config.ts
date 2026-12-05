@@ -32,6 +32,9 @@ const projects = defineCollection({
     tech: z.array(z.string()).default([]),
     url: z.string().url().optional(),
     github: z.string().url().optional(),
+    period: z.string().optional(), // 기간. 예: '2025.03 — 2025.06', '2025.03 — 진행 중'
+    role: z.string().optional(), // 역할. 예: '1인 개발', '팀 4명 · 백엔드'
+    highlights: z.array(z.string()).default([]), // 핵심 포인트 2~3줄 (목록과 상세 상단에 표시)
     order: z.number().default(0), // 작은 숫자가 먼저 표시
   }),
 });

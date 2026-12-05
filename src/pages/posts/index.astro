@@ -6,8 +6,8 @@ import { getWritings } from '../../lib';
 const posts = await getWritings('posts');
 ---
 
-<BaseLayout title="Posts" description="충분히 탐구하고 정리한 기술 글">
+<BaseLayout title="Posts" description="직접 부딪힌 문제를 깊이 파고든 기록">
   <h1 class="page-title">Posts</h1>
-  <p class="muted">충분히 탐구하고 정리한 기술 글</p>
+  <p class="muted">직접 부딪힌 문제를 깊이 파고든 기록</p>
   <PostList entries={posts} />
 </BaseLayout>

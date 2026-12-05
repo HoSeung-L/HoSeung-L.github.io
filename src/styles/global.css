@@ -41,6 +41,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* 스크롤바 자리를 항상 비워 둠: 글 길이에 따라 레이아웃이 좌우로 밀리지 않게 */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -93,29 +95,33 @@ h4 {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  padding: 56px 0 24px;
+  height: 100vh; /* 화면 높이만큼 늘려서 아이콘·테마 버튼을 맨 아래에 둠 */
+  padding: 56px 0 40px;
 }
 .site-title {
+  font-size: 1.375rem;
   font-weight: 700;
   text-decoration: none;
 }
-.sidebar nav {
+.site-nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
+  font-size: 1.1875rem;
 }
-.sidebar nav a {
+.site-nav a {
   color: var(--muted);
   text-decoration: none;
 }
-.sidebar nav a:hover,
-.sidebar nav a[aria-current='page'] {
+.site-nav a:hover,
+.site-nav a[aria-current='page'] {
   color: var(--text);
 }
 .sidebar-tools {
   display: flex;
   align-items: center;
   gap: 14px;
+  margin-top: auto; /* 사이드바 맨 아래로 */
 }
 
 .content main {
@@ -149,7 +155,7 @@ h4 {
 
 .site-footer {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 8px;
   margin-top: 80px;
   padding: 24px 0 40px;
@@ -161,8 +167,53 @@ h4 {
   color: var(--muted);
 }
 
+/* Posts 글 목차: 사이드바 메뉴 아래 (PostLayout에서 slot="sidebar"로 넣음) */
+.sidebar-toc {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.sidebar-toc-title {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.sidebar-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.sidebar-toc li {
+  padding: 3px 0;
+}
+.sidebar-toc .depth-3 {
+  padding-left: 12px;
+}
+.sidebar-toc a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.sidebar-toc a:hover {
+  color: var(--text);
+}
+/* 사이드바 목차가 있는 글에서 본문 위 목차는 좁은 화면에서만 */
+.toc-mobile-only {
+  display: none;
+}
+
 /* 좁은 화면: 사이드바를 상단 가로 메뉴로 */
 @media (max-width: 860px) {
+  .sidebar-toc {
+    display: none;
+  }
+  .toc-mobile-only {
+    display: block;
+  }
   .layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
@@ -175,9 +226,13 @@ h4 {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    height: auto;
     padding: 24px 0 8px;
   }
-  .sidebar nav {
+  .sidebar-tools {
+    margin-top: 0;
+  }
+  .site-nav {
     order: 3;
     width: 100%;
     flex-direction: row;
@@ -204,6 +259,47 @@ h4 {
   margin-right: 14px;
 }
 
+/* 홈 인사말 아래 연락처: 작은 네모 아이콘 버튼 + 메일 주소 */
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 0.875rem;
+}
+.contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.icon-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.contact-text {
+  color: var(--text);
+  font-weight: 500;
+}
+.contact-link:hover {
+  color: var(--text);
+}
+.contact-link:hover .icon-box {
+  border-color: var(--text);
+}
+.contact-link:hover .contact-text {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .page-title {
   font-size: 1.75rem;
   margin: 24px 0 8px;
@@ -228,17 +324,19 @@ h4 {
   padding: 0;
   margin: 16px 0;
 }
-.post-list li {
+.post-list li,
+.project-list li {
   display: flex;
-  gap: 20px;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
   padding: 8px 0;
 }
-.post-list time {
-  flex-shrink: 0;
-  color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  padding-top: 3px;
+.project-list li {
+  padding: 10px 0;
+}
+.entry-main {
+  min-width: 0;
 }
 .post-list p,
 .project-list p {
@@ -246,8 +344,42 @@ h4 {
   color: var(--muted);
   font-size: 0.9375rem;
 }
-.project-list li {
-  padding: 10px 0;
+/* 오른쪽: 종류(Post / Note) · 날짜 · 기간 */
+.entry-meta {
+  display: flex;
+  flex-shrink: 0;
+  gap: 12px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.entry-meta .type {
+  font-size: 0.8125rem;
+}
+/* 홈 교육: 왼쪽 기관 · 설명, 오른쪽 기간 (src/education.md) */
+.education ul {
+  list-style: none;
+  margin: 16px 0;
+  padding: 0;
+}
+.education li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  padding: 6px 0;
+}
+.education li span {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.education li time {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  white-space: nowrap;
 }
 .badge {
   margin-left: 8px;
@@ -259,9 +391,140 @@ h4 {
 }
 
 @media (max-width: 560px) {
-  .post-list li {
+  .post-list li,
+  .project-list li {
     flex-direction: column;
-    gap: 0;
+    gap: 2px;
+  }
+}
+
+/* ===== Projects 목록 · 상세 요약 ===== */
+.project-index {
+  list-style: none;
+  margin: 24px 0;
+  padding: 0;
+}
+.project-index > li {
+  padding: 24px 0;
+  border-top: 1px solid var(--border);
+}
+.project-index > li:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.project-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 24px;
+}
+.project-title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.project-title:hover {
+  text-decoration: underline;
+}
+.project-period {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+.project-desc {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.highlights {
+  margin: 12px 0 0;
+  padding-left: 1.2em;
+  font-size: 0.9375rem;
+}
+.highlights li {
+  padding: 1px 0;
+}
+.project-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+.project-links {
+  display: inline-flex;
+  gap: 14px;
+}
+.project-links a {
+  color: var(--text);
+}
+
+/* 상세 "문제 해결" 요약: Markdown의 <div class="solutions"> 안쪽 */
+.prose .solutions h3 {
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 1.0625rem;
+}
+.prose .solutions h3:first-child {
+  padding-top: 4px;
+  border-top: none;
+}
+.prose .solutions p {
+  margin: 6px 0 20px;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+/* 글이 연결된 소제목: 제목 자체도 링크 */
+.prose .solutions h3 a {
+  color: var(--text);
+  text-decoration: none;
+}
+.prose .solutions h3 a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+}
+/* "자세히 보기 →" 링크만 있는 줄은 오른쪽으로 */
+.prose .solutions p:has(> a:only-child) {
+  margin-top: -12px;
+  text-align: right;
+}
+.prose .solutions p:has(> a:only-child) a {
+  color: var(--text);
+  font-size: 0.875rem;
+}
+
+/* 상세 상단 요약 (표 형태) */
+.project-summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 24px;
+  margin: 0 0 40px;
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9375rem;
+}
+.project-summary dt {
+  color: var(--muted);
+}
+.project-summary dd {
+  margin: 0;
+}
+.project-summary .highlights {
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .project-summary {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .project-summary dd {
+    margin-bottom: 10px;
   }
 }
 

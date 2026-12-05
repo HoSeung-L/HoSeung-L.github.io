@@ -13,10 +13,10 @@ const title = pageTitle ? `${pageTitle} | ${SITE.title}` : SITE.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
 const nav = [
+  { href: '/projects/', label: 'Projects' },
   { href: '/posts/', label: 'Posts' },
   { href: '/notes/', label: 'Notes' },
-  { href: '/projects/', label: 'Projects' },
-  { href: '/about/', label: 'About' },
+  { href: '/archive/', label: 'Archive' },
 ];
 const current = Astro.url.pathname;
 ---
@@ -52,14 +52,16 @@ const current = Astro.url.pathname;
   <body>
     <div class="layout">
       <aside class="sidebar">
-        <a class="site-title" href="/">{SITE.title}</a>
-        <nav>
+        <a class="site-title" href="/">{SITE.author}</a>
+        <nav class="site-nav">
           {nav.map((item) => (
             <a href={item.href} aria-current={current.startsWith(item.href) ? 'page' : undefined}>
               {item.label}
             </a>
           ))}
         </nav>
+        <!-- 페이지별 사이드바 내용 (Posts 글의 목차 등). 없으면 비어 있음 -->
+        <slot name="sidebar" />
         <div class="sidebar-tools">
           <SocialLinks />
           <button class="theme-toggle" type="button" aria-label="다크 모드 / 라이트 모드 전환" title="테마 전환">
@@ -79,7 +81,6 @@ const current = Astro.url.pathname;
           <slot />
         </main>
         <footer class="site-footer">
-          <span>© {new Date().getFullYear()} {SITE.author}</span>
           <a href="/rss.xml">RSS</a>
         </footer>
       </div>

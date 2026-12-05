@@ -2,17 +2,35 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
+// 홈보다 자세한 요약: 기간 · 역할 · 핵심 포인트 · 기술 · 링크
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 ---
 
 <BaseLayout title="Projects" description="직접 만들고 운영한 프로젝트">
   <h1 class="page-title">Projects</h1>
-  <ul class="project-list">
+  <ul class="project-index">
     {projects.map((p) => (
       <li>
-        <a href={`/projects/${p.id}/`}>{p.data.title}</a>
-        <p>{p.data.description}</p>
-        {p.data.tech.length > 0 && <p class="muted small">{p.data.tech.join(' · ')}</p>}
+        <div class="project-head">
+          <a class="project-title" href={`/projects/${p.id}/`}>{p.data.title}</a>
+          {p.data.period && <span class="project-period">{p.data.period}</span>}
+        </div>
+        <p class="project-desc">
+          {p.data.description}
+          {p.data.role && <span> · {p.data.role}</span>}
+        </p>
+        {p.data.highlights.length > 0 && (
+          <ul class="highlights">
+            {p.data.highlights.map((h) => <li>{h}</li>)}
+          </ul>
+        )}
+        <div class="project-foot">
+          {p.data.tech.length > 0 && <span>{p.data.tech.join(' · ')}</span>}
+          <span class="project-links">
+            {p.data.url && <a href={p.data.url} target="_blank" rel="noopener">서비스 ↗</a>}
+            {p.data.github && <a href={p.data.github} target="_blank" rel="noopener">GitHub ↗</a>}
+          </span>
+        </div>
       </li>
     ))}
   </ul>

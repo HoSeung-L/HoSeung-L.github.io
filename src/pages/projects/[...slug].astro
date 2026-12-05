@@ -2,7 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostList from '../../components/PostList.astro';
-import { getWritings } from '../../lib';
+import { getAllWritings } from '../../lib';
 
 export async function getStaticPaths() {
   const projects = await getCollection('projects');
@@ -10,13 +10,11 @@ export async function getStaticPaths() {
 }
 
 const { entry } = Astro.props;
-const { title, description, tech, url, github } = entry.data;
+const { title, description, tech, url, github, period, role, highlights } = entry.data;
 const { Content } = await render(entry);
 
 // Frontmatter에 `project: <이 프로젝트 파일명>`을 적은 글을 모아 보여줍니다.
-const related = [...(await getWritings('posts')), ...(await getWritings('notes'))]
-  .filter((w) => w.data.project?.id === entry.id)
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const related = (await getAllWritings()).filter((w) => w.data.project?.id === entry.id);
 ---
 
 <BaseLayout title={title} description={description}>
@@ -24,12 +22,29 @@ const related = [...(await getWritings('posts')), ...(await getWritings('notes')
     <header class="post-header">
       <h1>{title}</h1>
       <p class="meta">{description}</p>
-      {tech.length > 0 && <p class="meta">{tech.join(' · ')}</p>}
-      <p class="links">
-        {url && <a href={url}>서비스</a>}
-        {github && <a href={github}>GitHub</a>}
-      </p>
     </header>
+
+    <!-- 상단 요약: Frontmatter 값이 있는 항목만 표시 -->
+    <dl class="project-summary">
+      {period && <><dt>기간</dt><dd>{period}</dd></>}
+      {role && <><dt>역할</dt><dd>{role}</dd></>}
+      {tech.length > 0 && <><dt>기술</dt><dd>{tech.join(' · ')}</dd></>}
+      {highlights.length > 0 && (
+        <>
+          <dt>핵심</dt>
+          <dd><ul class="highlights">{highlights.map((h) => <li>{h}</li>)}</ul></dd>
+        </>
+      )}
+      {(url || github) && (
+        <>
+          <dt>링크</dt>
+          <dd class="project-links">
+            {url && <a href={url} target="_blank" rel="noopener">서비스 ↗</a>}
+            {github && <a href={github} target="_blank" rel="noopener">GitHub ↗</a>}
+          </dd>
+        </>
+      )}
+    </dl>
 
     <div class="prose">
       <Content />

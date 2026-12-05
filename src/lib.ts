@@ -6,6 +6,12 @@ export async function getWritings(collection: 'posts' | 'notes') {
   return entries.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
+// Posts와 Notes를 합쳐 최신순으로 반환합니다. (홈 최근 글, Archive, 태그 페이지)
+export async function getAllWritings() {
+  const all = [...(await getWritings('posts')), ...(await getWritings('notes'))];
+  return all.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+}
+
 // 태그 URL: "Spring Boot" → "spring-boot"
 export function tagSlug(tag: string) {
   return tag.trim().toLowerCase().replace(/\s+/g, '-');

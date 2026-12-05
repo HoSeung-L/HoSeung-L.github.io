@@ -232,7 +232,7 @@ flowchart TD
 | SEO 메타 | `BaseLayout.astro` | title, description, canonical, og:type/title/description/url, RSS alternate, generator |
 | RSS | `rss.xml.ts` | Posts + Notes, 최신순, draft 제외 |
 | 반응형 | `global.css` | 860px 이하 상단 메뉴, 560px 이하 목록의 날짜와 제목을 세로 배치, 표는 가로 스크롤 |
-| 아이콘 링크 | `SocialLinks.astro` | GitHub은 **일반적인 코드 모양 `</>` 아이콘**(공식 로고 아님), 메일은 봉투 아이콘(`mailto:`). `LINKS.email`이 빈 문자열이면 메일 아이콘 숨김 |
+| 아이콘 링크 | `SocialLinks.astro`(사이드바), `pages/index.astro`(홈 인사말 아래) | GitHub은 **공식 GitHub 마크**(Primer Octicons `mark-github-16`, MIT), 메일은 봉투 아이콘(`mailto:`). `LINKS.email`이 빈 문자열이면 메일 아이콘·버튼 숨김 |
 
 ### 2.4 주요 설계 판단과 변경 이력
 
@@ -249,7 +249,7 @@ flowchart TD
 | 상단 헤더 메뉴를 왼쪽 사이드바로 변경 | 사용자 요청 |
 | 본문 최대 폭 720px → 840px → 1000px | 사용자가 좌우 여백이 넓고 화면이 좁다고 두 차례 지적. `--content-width` 변수 하나로 조절 |
 | 예시 다이어그램 SVG를 회색 단색으로 변경 | `<img>`로 넣은 SVG는 페이지의 `data-theme`를 알 수 없어, 두 테마 모두에서 보이는 색으로 처리 |
-| GitHub 아이콘에 공식 로고 대신 일반 아이콘 사용 | 작업 정책상 타사 로고를 직접 그리지 않음. 공식 로고로 바꾸려면 GitHub이 배포하는 SVG로 `SocialLinks.astro`의 `<svg>`만 교체하면 됨 |
+| GitHub 아이콘: 일반 `</>` 아이콘 → 공식 GitHub 마크 | 처음에는 로고를 손으로 그리지 않으려고 일반 아이콘을 썼음. 사용자 요청으로 GitHub 공식 아이콘 세트(Primer Octicons, MIT 라이선스)의 `mark-github-16.svg` path를 그대로 넣음. 사이드바와 홈 두 곳에 있으므로 함께 관리 |
 
 **변경 순서:**
 1. 최초 구현 (상단 헤더, 시스템 다크 모드)

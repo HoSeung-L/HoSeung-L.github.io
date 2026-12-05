@@ -1,6 +1,6 @@
 # developer-blog
 
-Astro로 만든 개인 웹사이트이자 기술 블로그입니다. 왼쪽 사이드바 메뉴와 Posts(기술 글), Notes(기술 노트), Projects, About 페이지로 구성되어 있고, 홈 첫 화면에 자기소개가 표시됩니다.
+Astro로 만든 개인 웹사이트이자 기술 블로그입니다. 왼쪽 사이드바 메뉴(Projects, Posts, Notes, Archive)로 구성되어 있고, 홈 첫 화면에 자기소개·프로젝트·최근 글·교육이 표시됩니다. 별도의 About 페이지는 없습니다.
 서버나 DB 없이 Markdown 파일만으로 운영하며, GitHub Pages에 정적 사이트로 배포합니다.
 
 ## 사용 기술
@@ -20,7 +20,7 @@ Astro로 만든 개인 웹사이트이자 기술 블로그입니다. 왼쪽 사�
 ```text
 src/
 ├── consts.ts             사이트 이름, 작성자, GitHub/Email 링크
-├── about.md              자기소개 본문 (홈과 /about에 함께 표시)
+├── about.md              자기소개 본문 (홈에 표시)
 ├── content.config.ts     콘텐츠 종류별 Frontmatter 규칙
 ├── lib.ts                글 정렬, 날짜 형식, 태그 URL 변환 함수
 ├── content/
@@ -35,7 +35,6 @@ src/
 │   └── SocialLinks.astro GitHub · 메일 아이콘 링크
 ├── pages/                파일 경로가 곧 URL
 │   ├── index.astro       홈
-│   ├── about.astro       About 페이지 (내용은 src/about.md)
 │   ├── posts/ notes/ projects/   목록과 상세 페이지
 │   ├── tags/[tag].astro  태그별 글 목록
 │   ├── rss.xml.ts        RSS
@@ -89,7 +88,7 @@ project: click-checker                           # 선택, 관련 프로젝트 �
 ## 프로젝트와 이력 수정
 
 - 프로젝트: `src/content/projects/<이름>.md`. Frontmatter의 `title`, `description`, `tech`, `url`, `github`, `order`(작은 숫자부터 표시)를 수정하고, 본문에 상세 설명을 씁니다. 파일을 추가하면 목록과 상세 페이지가 생깁니다.
-- 자기소개: `src/about.md`를 일반 Markdown처럼 수정합니다. 홈 첫 화면과 /about 페이지에 같이 반영됩니다.
+- 자기소개: `src/about.md`를 일반 Markdown처럼 수정합니다. 홈 첫 화면에 반영됩니다. 교육은 `src/education.md`에서 수정합니다.
 - 이름, 사이트 제목, GitHub, 메일 주소(사이드바 아이콘 링크): `src/consts.ts`. `email`을 `''`로 비우면 메일 아이콘이 숨겨집니다.
 - 아이콘 모양: `src/components/SocialLinks.astro`의 `<svg>`를 바꾸면 됩니다.
 

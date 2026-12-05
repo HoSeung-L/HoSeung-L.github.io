@@ -1,0 +1,24 @@
+---
+// 모아보기: Posts와 Notes를 합쳐 연도별로 보여줍니다.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { getAllWritings } from '../lib';
+
+const all = await getAllWritings();
+const years = [...new Set(all.map((e) => e.data.pubDate.getUTCFullYear()))];
+---
+
+<BaseLayout title="Archive" description="모든 글과 노트를 한곳에서 모아봅니다">
+  <h1 class="page-title">Archive</h1>
+  <p class="muted">모든 글과 노트를 한곳에서 모아봅니다 · {all.length}편</p>
+  {all.length === 0 ? (
+    <p class="muted">아직 작성된 글이 없습니다.</p>
+  ) : (
+    years.map((year) => (
+      <section>
+        <h2 class="section-title">{year}</h2>
+        <PostList entries={all.filter((e) => e.data.pubDate.getUTCFullYear() === year)} showType />
+      </section>
+    ))
+  )}
+</BaseLayout>

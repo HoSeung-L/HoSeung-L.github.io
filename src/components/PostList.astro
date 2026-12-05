@@ -1,14 +1,16 @@
 ---
-// 텍스트 기반 글 목록 (날짜 · 제목 · 설명)
+// 텍스트 기반 글 목록: 왼쪽 제목 · 설명, 오른쪽 종류 · 날짜
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '../lib';
 
 interface Props {
   entries: (CollectionEntry<'posts'> | CollectionEntry<'notes'>)[];
   showDescription?: boolean;
+  showType?: boolean; // Post / Note 구분 표시 (두 종류가 섞인 목록에서 사용)
 }
 
-const { entries, showDescription = true } = Astro.props;
+const { entries, showDescription = true, showType = false } = Astro.props;
+const typeLabel = { posts: 'Post', notes: 'Note' };
 ---
 
 {entries.length === 0 ? (
@@ -17,11 +19,14 @@ const { entries, showDescription = true } = Astro.props;
   <ul class="post-list">
     {entries.map((entry) => (
       <li>
-        <time datetime={entry.data.pubDate.toISOString()}>{formatDate(entry.data.pubDate)}</time>
-        <div>
+        <div class="entry-main">
           <a href={`/${entry.collection}/${entry.id}/`}>{entry.data.title}</a>
           {entry.data.draft && <span class="badge">draft</span>}
           {showDescription && entry.data.description && <p>{entry.data.description}</p>}
+        </div>
+        <div class="entry-meta">
+          {showType && <span class="type">{typeLabel[entry.collection]}</span>}
+          <time datetime={entry.data.pubDate.toISOString()}>{formatDate(entry.data.pubDate)}</time>
         </div>
       </li>
     ))}
