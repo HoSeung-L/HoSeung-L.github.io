@@ -1,0 +1,29 @@
+---
+// 텍스트 기반 글 목록 (날짜 · 제목 · 설명)
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib';
+
+interface Props {
+  entries: (CollectionEntry<'posts'> | CollectionEntry<'notes'>)[];
+  showDescription?: boolean;
+}
+
+const { entries, showDescription = true } = Astro.props;
+---
+
+{entries.length === 0 ? (
+  <p class="muted">아직 작성된 글이 없습니다.</p>
+) : (
+  <ul class="post-list">
+    {entries.map((entry) => (
+      <li>
+        <time datetime={entry.data.pubDate.toISOString()}>{formatDate(entry.data.pubDate)}</time>
+        <div>
+          <a href={`/${entry.collection}/${entry.id}/`}>{entry.data.title}</a>
+          {entry.data.draft && <span class="badge">draft</span>}
+          {showDescription && entry.data.description && <p>{entry.data.description}</p>}
+        </div>
+      </li>
+    ))}
+  </ul>
+)}

@@ -1,0 +1,13 @@
+---
+import PostLayout from '../../layouts/PostLayout.astro';
+import { getWritings } from '../../lib';
+
+export async function getStaticPaths() {
+  const posts = await getWritings('posts');
+  return posts.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+---
+
+<PostLayout entry={entry} backHref="/posts/" backLabel="Posts 목록" />

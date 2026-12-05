@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { getWritings } from '../../lib';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { title, description, tech, url, github } = entry.data;
+const { Content } = await render(entry);
+
+// Frontmatter에 `project: <이 프로젝트 파일명>`을 적은 글을 모아 보여줍니다.
+const related = [...(await getWritings('posts')), ...(await getWritings('notes'))]
+  .filter((w) => w.data.project?.id === entry.id)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="post">
+    <header class="post-header">
+      <h1>{title}</h1>
+      <p class="meta">{description}</p>
+      {tech.length > 0 && <p class="meta">{tech.join(' · ')}</p>}
+      <p class="links">
+        {url && <a href={url}>서비스</a>}
+        {github && <a href={github}>GitHub</a>}
+      </p>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    {related.length > 0 && (
+      <section class="related">
+        <h2>관련 글</h2>
+        <PostList entries={related} showDescription={false} />
+      </section>
+    )}
+
+    <footer class="post-footer">
+      <p><a href="/projects/">← Projects 목록</a></p>
+    </footer>
+  </article>
+</BaseLayout>

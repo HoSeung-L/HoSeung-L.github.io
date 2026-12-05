@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { Content as About } from '../about.md';
+---
+
+<BaseLayout title="About" description="백엔드 개발자 소개와 이력">
+  <h1 class="page-title">About</h1>
+  <div class="prose">
+    <About />
+  </div>
+</BaseLayout>

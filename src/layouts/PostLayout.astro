@@ -1,0 +1,84 @@
+---
+// Posts와 Notes 상세 페이지 공통 레이아웃
+import type { CollectionEntry } from 'astro:content';
+import { getEntry, render } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import { formatDate, tagSlug } from '../lib';
+
+interface Props {
+  entry: CollectionEntry<'posts'> | CollectionEntry<'notes'>;
+  backHref: string;
+  backLabel: string;
+}
+
+const { entry, backHref, backLabel } = Astro.props;
+const { title, description, pubDate, updatedDate, tags } = entry.data;
+const { Content, headings } = await render(entry);
+const project = entry.data.project ? await getEntry(entry.data.project) : undefined;
+
+// h2, h3가 3개 이상일 때만 목차 표시
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = toc.length >= 3;
+---
+
+<BaseLayout title={title} description={description}>
+  <article class="post">
+    <header class="post-header">
+      <h1>{title}</h1>
+      <p class="meta">
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+        {updatedDate && <span> · 수정 {formatDate(updatedDate)}</span>}
+      </p>
+      {tags.length > 0 && (
+        <p class="tags">
+          {tags.map((tag) => <a href={`/tags/${tagSlug(tag)}/`}>#{tag}</a>)}
+        </p>
+      )}
+    </header>
+
+    {showToc && (
+      <details class="toc" open>
+        <summary>목차</summary>
+        <ul>
+          {toc.map((h) => (
+            <li class={`depth-${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+          ))}
+        </ul>
+      </details>
+    )}
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="post-footer">
+      {project && (
+        <p>관련 프로젝트: <a href={`/projects/${project.id}/`}>{project.data.title}</a></p>
+      )}
+      <p><a href={backHref}>← {backLabel}</a></p>
+    </footer>
+  </article>
+</BaseLayout>
+
+<script>
+  // 코드 블록 복사 버튼
+  document.querySelectorAll('.prose pre').forEach((pre) => {
+    const button = document.createElement('button');
+    button.className = 'copy-button';
+    button.type = 'button';
+    button.textContent = '복사';
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? '');
+        button.textContent = '복사됨';
+      } catch {
+        button.textContent = '실패';
+      }
+      setTimeout(() => (button.textContent = '복사'), 1500);
+    });
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block';
+    pre.replaceWith(wrapper);
+    wrapper.append(pre, button);
+  });
+</script>

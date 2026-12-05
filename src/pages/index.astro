@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { Content as About } from '../about.md';
+import { SITE } from '../consts';
+import { getWritings } from '../lib';
+
+const posts = (await getWritings('posts')).slice(0, 5);
+const notes = (await getWritings('notes')).slice(0, 5);
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
+---
+
+<BaseLayout>
+  <section class="intro">
+    <h1>안녕하세요, {SITE.author}입니다.</h1>
+    <p>{SITE.description}</p>
+  </section>
+
+  <section class="prose about">
+    <About />
+  </section>
+
+  <section>
+    <h2 class="section-title">최근 글 <a href="/posts/">전체 보기</a></h2>
+    <PostList entries={posts} showDescription={false} />
+  </section>
+
+  <section>
+    <h2 class="section-title">최근 노트 <a href="/notes/">전체 보기</a></h2>
+    <PostList entries={notes} showDescription={false} />
+  </section>
+
+  <section>
+    <h2 class="section-title">프로젝트 <a href="/projects/">전체 보기</a></h2>
+    <ul class="project-list">
+      {projects.map((p) => (
+        <li>
+          <a href={`/projects/${p.id}/`}>{p.data.title}</a>
+          <p>{p.data.description}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
