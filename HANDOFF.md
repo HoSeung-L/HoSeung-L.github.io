@@ -247,7 +247,7 @@ flowchart TD
 | About 본문을 `src/about.md`로 분리 | 홈 첫 화면과 `/about`에서 같은 내용을 쓰기 위함 (사용자 요청) |
 | 테마를 `@media (prefers-color-scheme)`에서 `data-theme` 방식으로 변경 | 사용자가 전환 버튼을 요청. 초기값은 여전히 시스템 설정을 따름 |
 | 상단 헤더 메뉴를 왼쪽 사이드바로 변경 | 사용자 요청 |
-| 본문 최대 폭 720px → 840px | 사용자가 좌우 여백이 넓다고 지적. `--content-width` 변수 하나로 조절 |
+| 본문 최대 폭 720px → 840px → 1000px | 사용자가 좌우 여백이 넓고 화면이 좁다고 두 차례 지적. `--content-width` 변수 하나로 조절 |
 | 예시 다이어그램 SVG를 회색 단색으로 변경 | `<img>`로 넣은 SVG는 페이지의 `data-theme`를 알 수 없어, 두 테마 모두에서 보이는 색으로 처리 |
 | GitHub 아이콘에 공식 로고 대신 일반 아이콘 사용 | 작업 정책상 타사 로고를 직접 그리지 않음. 공식 로고로 바꾸려면 GitHub이 배포하는 SVG로 `SocialLinks.astro`의 `<svg>`만 교체하면 됨 |
 
@@ -257,6 +257,7 @@ flowchart TD
 3. 홈 About, 아이콘 링크, 왼쪽 사이드바, 테마 버튼 추가
 4. 본문 폭 확대
 5. (사용자 PC 점검) 남아 있던 옛 About 페이지 `src/pages/about.md` 삭제. About 본문을 `src/about.md`로 옮길 때 지워지지 않아 `src/pages/about.astro`와 같은 `/about/` 경로를 두고 충돌하고 있었다. 옛 파일에만 있던 "프로젝트", "연락처" 섹션은 옮기지 않았다(연락처는 `USERNAME` 임시값이었고 링크는 사이드바 아이콘에 있음)
+6. 본문 최대 폭 840px → 1000px (사용자가 화면이 좁다고 지적)
 
 ### 2.5 초기 요구사항(또는 초기 구조 예시)과 달라진 부분
 
@@ -504,7 +505,7 @@ flowchart LR
   - 다크 색은 `global.css`의 `:root[data-theme='dark']`에서만 정의한다. `@media (prefers-color-scheme)`로 색을 추가하면 버튼 선택과 충돌한다.
   - `<head>`의 인라인 스크립트(`is:inline`)는 첫 화면 깜빡임을 막는 역할이라 위치를 옮기지 않는다.
   - Shiki 다크 색은 `[data-theme='dark'] .astro-code` 규칙에 의존한다.
-- **레이아웃 폭:** `--content-width`(840px), `--sidebar-width`(180px), `.layout`의 `gap`(56px), 사이드바가 상단으로 바뀌는 기준(860px)은 함께 영향을 준다. 폭을 크게 늘리면 860px 기준도 같이 검토한다.
+- **레이아웃 폭:** `--content-width`(1000px), `--sidebar-width`(180px), `.layout`의 `gap`(56px), 사이드바가 상단으로 바뀌는 기준(860px)은 함께 영향을 준다. 폭을 크게 늘리면 860px 기준도 같이 검토한다.
 - **복사 버튼 스크립트:** `pre`를 `.code-block` div로 감싸는 DOM 조작을 한다. 코드 블록 마크업이나 CSS를 바꿀 때 함께 확인한다.
 - **About:** `src/about.md`는 홈과 `/about` 두 곳에서 쓰인다. `#`(h1)을 넣으면 홈에서 제목이 중복되므로 `##`부터 쓴다. `src/pages/` 아래에 `about.md`를 다시 만들지 않는다(`about.astro`와 경로가 충돌한다).
 - **Node 버전:** Astro 7은 Node 22.23.4 이상이 필요하다. 낮은 버전에서는 `Node.js vX is not supported by Astro!`로 바로 멈춘다. 사용자 PC는 nvm으로 관리하며 기본값이 22.23.5다(이전 22.22.2도 설치되어 있음).

@@ -7,7 +7,7 @@
   --border: #e5e5e5;
   --code-bg: #f6f6f6;
   --link: #1a1a1a;
-  --content-width: 840px; /* 본문 최대 폭: 좌우 넓이는 이 값으로 조절 */
+  --content-width: 1000px; /* 본문 최대 폭: 좌우 넓이는 이 값으로 조절 */
   --sidebar-width: 180px;
   --font-sans: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR',
     'Malgun Gothic', 'Segoe UI', sans-serif;
